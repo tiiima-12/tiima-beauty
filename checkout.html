@@ -1,0 +1,329 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout | TIIMA Beauty</title>
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .checkout-section {
+            background: #111;
+            color: #f5f0e8;
+            padding: 60px 20px;
+        }
+
+        .checkout-section h2 {
+            color: #c9a96e;
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .checkout-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        .customer-form {
+            flex: 2 1 300px;
+        }
+
+        .customer-form h3 {
+            color: #c9a96e;
+            margin: 25px 0 15px;
+        }
+
+        .customer-form input,
+        .customer-form select {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 15px;
+            background: #181818;
+            color: white;
+            border: 1px solid #c9a96e;
+            margin-bottom: 15px;
+        }
+
+        .order-summary {
+            flex: 1 1 250px;
+            border: 1px solid #c9a96e;
+            padding: 25px;
+            align-self: flex-start;
+        }
+
+        .order-summary h3 {
+            color: #c9a96e;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .order-summary input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px;
+            background: transparent;
+            color: white;
+            border: 1px solid #c9a96e;
+        }
+
+        .gold-button {
+            background: #c9a96e;
+            color: black;
+            border: none;
+            width: 100%;
+            padding: 15px;
+            margin-top: 15px;
+            cursor: pointer;
+        }
+
+        #confirmation {
+            text-align: center;
+            color: #c9a96e;
+            padding: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="announcement">
+        Complimentary shipping on all orders over $75
+    </div>
+
+    <header>
+        <h1>TIIMA</h1>
+
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="cart.html">Shopping Bag</a>
+        </nav>
+    </header>
+
+    <section class="checkout-section">
+
+        <h2>Checkout</h2>
+
+        <p style="text-align:center;">
+            Portfolio demo — please use fictional information.
+        </p>
+
+        <div class="checkout-container">
+
+            <form id="checkoutForm" class="customer-form"
+                onsubmit="placeOrder(event)">
+
+                <h3>Contact Information</h3>
+
+                <input type="email"
+                    placeholder="Email Address"
+                    aria-label="Email Address" required>
+
+                <h3>Shipping Address</h3>
+
+                <input type="text"
+                    placeholder="First Name"
+                    aria-label="First Name" required>
+
+                <input type="text"
+                    placeholder="Last Name"
+                    aria-label="Last Name" required>
+
+                <input type="text"
+                    placeholder="Street Address"
+                    aria-label="Street Address" required>
+
+                <input type="text"
+                    placeholder="City"
+                    aria-label="City" required>
+
+                <input type="text"
+                    placeholder="State"
+                    aria-label="State" required>
+
+                <input type="text"
+                    placeholder="ZIP Code"
+                    aria-label="ZIP Code" required>
+
+                <h3>Delivery Method</h3>
+
+                <select id="delivery" onchange="updateSummary()"
+                    aria-label="Delivery Method">
+
+                    <option value="standard">
+                        Standard Shipping
+                    </option>
+
+                    <option value="express">
+                        Express Shipping — $15.00
+                    </option>
+
+                </select>
+
+                <h3>Payment Method</h3>
+
+                <p>Demo payment — no payment details required.</p>
+
+                <button class="gold-button" type="submit">
+                    PLACE DEMO ORDER
+                </button>
+
+            </form>
+
+            <div class="order-summary">
+
+                <h3>Order Summary</h3>
+
+                <div id="orderItems"></div>
+
+                <input type="text"
+                    id="discountCode"
+                    placeholder="Discount Code"
+                    aria-label="Discount Code">
+
+                <button class="gold-button" onclick="applyDiscount()">
+                    APPLY CODE
+                </button>
+
+                <p id="discountMessage"></p>
+
+                <div class="summary-row">
+                    <span>Subtotal</span>
+                    <span id="subtotal">$0.00</span>
+                </div>
+
+                <div class="summary-row">
+                    <span>Discount</span>
+                    <span id="discount">$0.00</span>
+                </div>
+
+                <div class="summary-row">
+                    <span>Shipping</span>
+                    <span id="shipping">$0.00</span>
+                </div>
+
+                <hr>
+
+                <div class="summary-row">
+                    <strong>Total</strong>
+                    <strong id="total">$0.00</strong>
+                </div>
+
+            </div>
+        </div>
+
+        <div id="confirmation" role="status"></div>
+
+    </section>
+
+    <footer class="footer">
+        <h2>TIIMA</h2>
+        <p>Beauty Without Compromise.</p>
+        <p>&copy; 2026 TIIMA Beauty. All rights reserved.</p>
+    </footer>
+
+    <script>
+
+        let cart = JSON.parse(
+            localStorage.getItem("tiimaCart") || "[]"
+        );
+
+        let discountRate = 0;
+
+        function updateSummary() {
+
+            const subtotal = cart.reduce(
+                (sum, item) => sum + item.price * item.quantity, 0
+            );
+
+            const discount = subtotal * discountRate;
+
+            const delivery = document.getElementById("delivery").value;
+
+            let shipping = subtotal === 0 ? 0 :
+                delivery === "express" ? 15 :
+                subtotal > 75 ? 0 : 7.95;
+
+            const total = subtotal - discount + shipping;
+
+            document.getElementById("orderItems").innerHTML =
+                cart.map(item => `
+                    <div class="summary-row">
+                        <span>${item.name} × ${item.quantity}</span>
+                        <span>$${(item.price * item.quantity).toFixed(2)}</span>
+                    </div>
+                `).join("");
+
+            document.getElementById("subtotal").textContent =
+                "$" + subtotal.toFixed(2);
+
+            document.getElementById("discount").textContent =
+                "-$" + discount.toFixed(2);
+
+            document.getElementById("shipping").textContent =
+                "$" + shipping.toFixed(2);
+
+            document.getElementById("total").textContent =
+                "$" + total.toFixed(2);
+        }
+
+        function applyDiscount() {
+
+            const code = document.getElementById("discountCode")
+                .value.trim().toUpperCase();
+
+            if (code === "TIIMA10") {
+
+                discountRate = 0.10;
+
+                document.getElementById("discountMessage").textContent =
+                    "10% discount applied!";
+
+            } else {
+
+                discountRate = 0;
+
+                document.getElementById("discountMessage").textContent =
+                    "Invalid discount code.";
+            }
+
+            updateSummary();
+        }
+
+        function placeOrder(event) {
+
+            event.preventDefault();
+
+            if (cart.length === 0) {
+                alert("Your shopping bag is empty.");
+                return;
+            }
+
+            document.getElementById("confirmation").textContent =
+                "Thank you for shopping with TIIMA! Your demo order is complete.";
+
+            event.target.reset();
+
+            cart = [];
+
+            discountRate = 0;
+
+            localStorage.removeItem("tiimaCart");
+
+            updateSummary();
+        }
+
+        updateSummary();
+
+    </script>
+
+</body>
+</html>

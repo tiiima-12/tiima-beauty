@@ -1,0 +1,180 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Account | TIIMA Beauty</title>
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .account-section {
+            background: #111;
+            color: #f5f0e8;
+            padding: 70px 20px;
+        }
+
+        .account-box {
+            max-width: 400px;
+            margin: auto;
+            padding: 35px;
+            border: 1px solid #c9a96e;
+            text-align: center;
+        }
+
+        .account-box h2 {
+            color: #c9a96e;
+            margin-bottom: 25px;
+        }
+
+        .account-box input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 15px;
+            background: transparent;
+            border: 1px solid #c9a96e;
+            color: white;
+            margin: 10px 0;
+        }
+
+        .account-box button {
+            width: 100%;
+            padding: 15px;
+            background: #c9a96e;
+            color: black;
+            border: none;
+            cursor: pointer;
+            margin: 15px 0;
+        }
+
+        .account-box a {
+            color: #c9a96e;
+            text-decoration: none;
+        }
+
+        .account-box p {
+            margin: 15px 0;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="announcement">
+        Complimentary shipping on all orders over $75
+    </div>
+
+    <header>
+        <h1>TIIMA</h1>
+
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="index.html#collection">Skincare</a>
+            <a href="index.html#makeup">Makeup</a>
+            <a href="discover.html">Discover</a>
+            <a href="rewards.html">Rewards</a>
+            <a href="account.html">Account</a>
+        </nav>
+    </header>
+
+    <section class="account-section">
+
+        <div class="account-box">
+
+            <p>TIIMA BEAUTY SOCIETY</p>
+
+            <h2 id="formTitle">Welcome Back</h2>
+
+            <form onsubmit="submitAccount(event)">
+
+                <input type="text" id="customerName"
+                    placeholder="Full Name" hidden disabled>
+
+                <input type="email"
+                    placeholder="Email Address"
+                    aria-label="Email Address" required>
+
+                <input type="password"
+                    placeholder="Password"
+                    aria-label="Password" required>
+
+                <button type="submit" id="submitButton">
+                    Sign In
+                </button>
+
+            </form>
+
+            <p>
+                <a href="#" onclick="forgotPassword(event)">
+                    Forgot Password?
+                </a>
+            </p>
+
+            <p id="accountPrompt">New to TIIMA?</p>
+
+            <a href="#" id="toggleLink" onclick="toggleAccount(event)">
+                Create Account
+            </a>
+
+            <p id="accountMessage" role="status"></p>
+
+        </div>
+    </section>
+
+    <footer class="footer">
+        <h2>TIIMA</h2>
+        <p>Beauty Without Compromise.</p>
+        <p>&copy; 2026 TIIMA Beauty. All rights reserved.</p>
+    </footer>
+
+    <script>
+
+        let registerMode = false;
+
+        function toggleAccount(event) {
+
+            event.preventDefault();
+
+            registerMode = !registerMode;
+
+            document.getElementById("formTitle").textContent =
+                registerMode ? "Create Your Account" : "Welcome Back";
+
+            document.getElementById("customerName").hidden = !registerMode;
+
+            document.getElementById("customerName").disabled = !registerMode;
+
+            document.getElementById("customerName").required = registerMode;
+
+            document.getElementById("submitButton").textContent =
+                registerMode ? "Create Account" : "Sign In";
+
+            document.getElementById("accountPrompt").textContent =
+                registerMode ? "Already a member?" : "New to TIIMA?";
+
+            document.getElementById("toggleLink").textContent =
+                registerMode ? "Sign In" : "Create Account";
+        }
+
+        function submitAccount(event) {
+
+            event.preventDefault();
+
+            document.getElementById("accountMessage").textContent =
+                "This is a portfolio demonstration. No account has been created.";
+
+            event.target.reset();
+        }
+
+        function forgotPassword(event) {
+
+            event.preventDefault();
+
+            document.getElementById("accountMessage").textContent =
+                "Password recovery will be available when account services are connected.";
+        }
+
+    </script>
+
+</body>
+</html>

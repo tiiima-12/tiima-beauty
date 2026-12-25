@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopping Bag | TIIMA Beauty</title>
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .cart-section {
+            background: #111;
+            color: white;
+            padding: 60px 20px;
+            min-height: 500px;
+        }
+
+        .cart-section h2 {
+            color: #c9a96e;
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .cart-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        #cartItems {
+            flex: 2 1 300px;
+        }
+
+        .cart-item {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 20px;
+            padding: 25px;
+            border-bottom: 1px solid #c9a96e;
+        }
+
+        .cart-item img {
+            width: 110px;
+            height: 140px;
+            object-fit: contain;
+        }
+
+        .cart-details {
+            flex: 1;
+        }
+
+        .quantity {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin: 15px 0;
+        }
+
+        .quantity button {
+            background: transparent;
+            color: #c9a96e;
+            border: 1px solid #c9a96e;
+            padding: 8px 15px;
+            cursor: pointer;
+        }
+
+        .remove-button {
+            background: transparent;
+            color: #c9a96e;
+            border: none;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        .order-summary {
+            flex: 1 1 250px;
+            border: 1px solid #c9a96e;
+            padding: 25px;
+            align-self: flex-start;
+        }
+
+        .order-summary h3 {
+            color: #c9a96e;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin: 20px 0;
+        }
+
+        .checkout-button {
+            background: #c9a96e;
+            color: black;
+            border: none;
+            width: 100%;
+            padding: 15px;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+
+        .checkout-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .continue-shopping {
+            display: block;
+            color: #c9a96e;
+            text-align: center;
+            margin-top: 25px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="announcement">
+        Complimentary shipping on all orders over $75
+    </div>
+
+    <header>
+        <h1>TIIMA</h1>
+
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="index.html#collection">Skincare</a>
+            <a href="index.html#makeup">Makeup</a>
+            <a href="discover.html">Discover</a>
+            <a href="rewards.html">Rewards</a>
+            <a href="account.html">Account</a>
+            <a href="wishlist.html">Wishlist</a>
+            <a href="cart.html">Bag (<span id="cartCount">0</span>)</a>
+        </nav>
+    </header>
+
+    <section class="cart-section">
+
+        <h2>Your Shopping Bag</h2>
+
+        <div class="cart-container">
+
+            <div id="cartItems"></div>
+
+            <div class="order-summary">
+
+                <h3>Order Summary</h3>
+
+                <div class="summary-row">
+                    <span>Subtotal</span>
+                    <span id="subtotal">$0.00</span>
+                </div>
+
+                <div class="summary-row">
+                    <span>Shipping</span>
+                    <span id="shipping">$0.00</span>
+                </div>
+
+                <hr>
+
+                <div class="summary-row">
+                    <strong>Total</strong>
+                    <strong id="total">$0.00</strong>
+                </div>
+
+                <button id="checkoutButton"
+                    class="checkout-button"
+                    onclick="checkout()">
+                    PROCEED TO CHECKOUT
+                </button>
+
+                <a class="continue-shopping"
+                    href="index.html#collection">
+                    Continue Shopping
+                </a>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <footer class="footer">
+        <h2>TIIMA</h2>
+        <p>Beauty Without Compromise.</p>
+        <p>&copy; 2026 TIIMA Beauty. All rights reserved.</p>
+    </footer>
+
+    <script>
+
+        function readCart() {
+
+            try {
+
+                const data = JSON.parse(
+                    localStorage.getItem("tiimaCart") || "[]"
+                );
+
+                return Array.isArray(data) ? data : [];
+
+            } catch {
+
+                return [];
+
+            }
+
+        }
+
+        let cart = readCart();
+
+        const images = {
+            serum: "images/serum.png",
+            cream: "images/cream.png",
+            lipstick: "images/lipstick.png"
+        };
+
+        function displayCart() {
+
+            const container = document.getElementById("cartItems");
+
+            container.innerHTML = "";
+
+            let subtotal = 0;
+
+            if (cart.length === 0) {
+
+                container.textContent = "Your shopping bag is empty.";
+
+            }
+
+            cart.forEach((item, index) => {
+
+                subtotal += item.price * item.quantity;
+
+                container.innerHTML += `
+                    <div class="cart-item">
+
+                        <img src="${images[item.id] || item.image}"
+                            alt="${item.name}">
+
+                        <div class="cart-details">
+
+                            <h3>${item.name}</h3>
+
+                            <p>$${item.price.toFixed(2)}</p>
+
+                            <div class="quantity">
+
+                                <button onclick="changeQuantity(${index}, -1)">
+                                    −
+                                </button>
+
+                                <span>${item.quantity}</span>
+
+                                <button onclick="changeQuantity(${index}, 1)">
+                                    +
+                                </button>
+
+                            </div>
+
+                            <button class="remove-button"
+                                onclick="removeItem(${index})">
+                                Remove
+                            </button>
+
+                        </div>
+
+                        <strong>
+                            $${(item.price * item.quantity).toFixed(2)}
+                        </strong>
+
+                    </div>
+                `;
+
+            });
+
+            let shipping =
+                subtotal === 0 || subtotal > 75 ? 0 : 7.95;
+
+            document.getElementById("subtotal").textContent =
+                "$" + subtotal.toFixed(2);
+
+            document.getElementById("shipping").textContent =
+                shipping === 0 && subtotal > 0
+                ? "Complimentary"
+                : "$" + shipping.toFixed(2);
+
+            document.getElementById("total").textContent =
+                "$" + (subtotal + shipping).toFixed(2);
+
+            document.getElementById("cartCount").textContent =
+                cart.reduce((sum, item) => sum + item.quantity, 0);
+
+            document.getElementById("checkoutButton").disabled =
+                cart.length === 0;
+
+        }
+
+        function changeQuantity(index, amount) {
+
+            cart[index].quantity += amount;
+
+            if (cart[index].quantity <= 0) {
+                cart.splice(index, 1);
+            }
+
+            saveCart();
+
+        }
+
+        function removeItem(index) {
+
+            cart.splice(index, 1);
+
+            saveCart();
+
+        }
+
+        function saveCart() {
+
+            localStorage.setItem(
+                "tiimaCart",
+                JSON.stringify(cart)
+            );
+
+            displayCart();
+
+        }
+
+        function checkout() {
+
+            if (cart.length === 0) {
+
+                alert("Your shopping bag is empty.");
+
+                return;
+
+            }
+
+            window.location.href = "checkout.html";
+
+        }
+
+        window.addEventListener("pageshow", function() {
+
+            cart = readCart();
+
+            displayCart();
+
+        });
+
+        displayCart();
+
+    </script>
+
+</body>
+</html>
